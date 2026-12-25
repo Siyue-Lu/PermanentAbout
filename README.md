@@ -1,4 +1,4 @@
-# Permanent About
+# WhatsApp Permanent About
 
 LSPosed module that makes the About you set in WhatsApp never expire.
 
