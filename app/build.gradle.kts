@@ -35,4 +35,6 @@ android {
 dependencies {
     // Provided by LSPosed at runtime; must not be bundled.
     compileOnly(libs.xposed.api)
+    // Finds WhatsApp's obfuscated About setter at runtime. Bundled (includes a native lib).
+    implementation(libs.dexkit)
 }

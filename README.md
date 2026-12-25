@@ -2,15 +2,24 @@
 
 LSPosed module that makes the About you set in WhatsApp never expire.
 
-Targets **WhatsApp 2.26.48.78 only**. Obfuscated class names change between versions.
+Tested on **WhatsApp 2.26.48.78**. The method is located at runtime, so other versions
+work as long as WhatsApp keeps the same About-setting code.
 
 ## How it works
 
-`X.GKY.A05(text, emoji, onSuccess, onError, durationSec)` is WhatsApp's entry point for
-setting the About. It saves the duration locally and sends it to the server as
-`ephemeral_duration_sec` (GraphQL mutation `UpdateTextStatus`). The module hooks it and
-replaces any positive duration with `-1`, the value WhatsApp itself uses for an About
-that never expires. Clearing the About (duration `0`) is left unchanged.
+`setAbout(text, emoji, onSuccess, onError, durationSec)` (`X.GKY.A05` in 2.26.48.78) is
+WhatsApp's entry point for setting the About. It saves the duration locally and sends it
+to the server as `ephemeral_duration_sec` (GraphQL mutation `UpdateTextStatus`). The module
+hooks it and replaces any positive duration with `-1`, the value WhatsApp itself uses for
+an About that never expires. Clearing the About (duration `0`) is left unchanged.
+
+The obfuscated names change with every release, so the module finds the method with
+[DexKit](https://github.com/LuckyPray/DexKit): a `void` method with parameters
+`(String, String, Function0, Function1, long)` that uses the strings
+`ephemeral_duration_sec`, `UpdateTextStatus` and `text_status_input`. It only hooks when
+exactly one method matches. The result is cached in WhatsApp's cache directory and
+reused until the WhatsApp APK changes, so the scan (a few seconds) only runs on the first
+start after each update.
 
 ## Usage
 
@@ -28,7 +37,10 @@ Expected LSPosed log:
 The server's answer is shown as a Toast in WhatsApp:
 
 - Success: `Permanent About set successfully`
-- Refused: `Permanent About failed: FAILURE (server rejected the update)`
+- Refused: `Permanent About failed: server rejected the update`
+
+If the hook is missing after a WhatsApp update, the log shows
+`Expected 1 About setter, found N; not hooking`.
 
 The result comes from the `status` enum (`SUCCESS` / `FAILURE`) in the `UpdateTextStatus`
 response. If no Toast appears, the request did not get a response (for example,

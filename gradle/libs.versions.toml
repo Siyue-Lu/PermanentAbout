@@ -2,9 +2,11 @@
 agp = "8.10.1"
 kotlin = "2.1.20"
 xposed = "82"
+dexkit = "2.3.1"
 
 [libraries]
 xposed-api = { module = "de.robv.android.xposed:api", version.ref = "xposed" }
+dexkit = { module = "org.luckypray:dexkit", version.ref = "dexkit" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
