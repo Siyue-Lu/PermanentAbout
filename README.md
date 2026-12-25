@@ -23,17 +23,15 @@ Expected LSPosed log:
 ```
 [PermanentAbout] Hooked X.GKY.A05
 [PermanentAbout] duration 86400 s -> -1 (never expires), sending...
-[PermanentAbout] Server answered SUCCESS for the permanent About.
 ```
 
-If the server refuses, the last line is instead:
+The server's answer is shown as a Toast in WhatsApp:
 
-```
-[PermanentAbout] Server did NOT accept the About: FAILURE (server rejected the update)
-```
+- Success: `Permanent About set successfully`
+- Refused: `Permanent About failed: FAILURE (server rejected the update)`
 
 The result comes from the `status` enum (`SUCCESS` / `FAILURE`) in the `UpdateTextStatus`
-response. If no result line appears, the request did not get a response (for example,
-a network error). WhatsApp handles that path elsewhere and the module does not log it.
+response. If no Toast appears, the request did not get a response (for example,
+a network error). WhatsApp handles that path elsewhere and the module does not report it.
 
 Abouts set before enabling the module keep their original expiry. Set it again after enabling.

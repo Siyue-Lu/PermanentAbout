@@ -1,5 +1,9 @@
 package com.permanentabout
 
+import android.app.AndroidAppHelper
+import android.os.Handler
+import android.os.Looper
+import android.widget.Toast
 import de.robv.android.xposed.IXposedHookLoadPackage
 import de.robv.android.xposed.XC_MethodHook
 import de.robv.android.xposed.XposedBridge.log
@@ -19,9 +23,11 @@ import java.lang.reflect.Proxy
  * "never expires"; WhatsApp itself uses -1 for its built-in permanent About.
  *
  * The user sets the text and emoji in WhatsApp's own About screen as usual.
- * This hook rewrites the duration argument to -1 and logs the server's answer.
+ * This hook rewrites the duration argument to -1 and shows the server's answer as a Toast.
  */
 class XposedInit : IXposedHookLoadPackage {
+
+    private val mainHandler by lazy { Handler(Looper.getMainLooper()) }
 
     private companion object {
         const val TAG = "[PermanentAbout]"
@@ -64,12 +70,12 @@ class XposedInit : IXposedHookLoadPackage {
 
                         val cl = lpparam.classLoader
                         param.args[ON_SUCCESS_ARG] = wrap(cl, "kotlin.jvm.functions.Function0", param.args[ON_SUCCESS_ARG]) {
-                            log("$TAG Server answered SUCCESS for the permanent About.")
+                            toast("Permanent About set successfully")
                         }
                         param.args[ON_ERROR_ARG] = wrap(cl, "kotlin.jvm.functions.Function1", param.args[ON_ERROR_ARG]) { args ->
                             val err = args?.firstOrNull()
                             val name = err?.javaClass?.name
-                            log("$TAG Server did NOT accept the About: ${ERROR_NAMES[name] ?: "$name: $err"}")
+                            toast("Permanent About failed: ${ERROR_NAMES[name] ?: "$name: $err"}")
                         }
                     }
                 }
@@ -78,6 +84,17 @@ class XposedInit : IXposedHookLoadPackage {
         } catch (t: Throwable) {
             // Obfuscated names change between WhatsApp versions.
             log("$TAG Hook failed (this module targets WhatsApp 2.26.48.78): $t")
+        }
+    }
+
+    /**
+     * Shows a Toast inside WhatsApp. The server callbacks may run on a background
+     * thread, so the Toast is posted to the main looper.
+     */
+    private fun toast(text: String) {
+        mainHandler.post {
+            val context = AndroidAppHelper.currentApplication() ?: return@post
+            Toast.makeText(context, text, Toast.LENGTH_LONG).show()
         }
     }
 
