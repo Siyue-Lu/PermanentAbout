@@ -23,7 +23,8 @@ start after each update.
 
 ## Usage
 
-1. Build: `gradlew assembleRelease` (needs the Android SDK), then sign and install the APK.
+1. Download the APK from [Releases](../../releases), or build it: `gradlew assembleRelease`
+   (needs the Android SDK), then sign and install the APK.
 2. Enable the module in LSPosed with scope `com.whatsapp`, then force-stop WhatsApp.
 3. Set your About in WhatsApp as usual. Any text, emoji, and duration choice works.
 
@@ -47,3 +48,7 @@ response. If no Toast appears, the request did not get a response (for example,
 a network error). WhatsApp handles that path elsewhere and the module does not report it.
 
 Abouts set before enabling the module keep their original expiry. Set it again after enabling.
+
+The module only needs to be active while you set the About. Once one About has been set
+with the hook, it stays permanent, and you can remove the module. Reinstall it only when you
+want to set a new permanent About.

@@ -2,10 +2,13 @@ name: Build debug APK
 
 on:
   push:
+    branches: [main]
+    tags: ['v*']
   workflow_dispatch:
 
 permissions:
-  contents: read
+  # write is needed to create a GitHub Release when a v* tag is pushed.
+  contents: write
 
 jobs:
   build:
@@ -33,3 +36,10 @@ jobs:
           name: PermanentAbout-debug
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: app/build/outputs/apk/debug/*.apk
+          generate_release_notes: true
